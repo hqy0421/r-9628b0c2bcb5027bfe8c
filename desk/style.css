@@ -112,3 +112,52 @@ caption { text-align: left; font-weight: 600; padding: .45rem 0; }
   aside .controls { display: flex; }
   header { flex-wrap: wrap; }
 }
+
+/* Catalogue frontier preload */
+.frontier-panel { margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #9da99b; }
+.frontier-panel h3 { margin: .1rem 0 .4rem; }
+.frontier-panel .metrics { gap: .5rem; margin: .7rem 0; }
+.frontier-panel .metrics > div { padding: .5rem .65rem; min-width: 4.5rem; }
+.frontier-panel .metrics dd { font-size: 1.05rem; }
+.frontier-tree { list-style: none; padding: 0; margin: .6rem 0; }
+.frontier-cell { border-bottom: 1px solid #d4d6ca; padding: .22rem 0; }
+.frontier-cell.is-expanded { background: rgba(230, 234, 221, .55); }
+.frontier-head { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.frontier-head .route-link { font-weight: 600; padding: .15rem .3rem; }
+.frontier-toggle {
+  min-width: 1.55rem;
+  padding: .05rem .35rem;
+  border: 1px solid #9da99b;
+  border-radius: .18rem;
+  background: #fffef8;
+  color: #244d40;
+  font-size: .8rem;
+  line-height: 1.2;
+}
+.frontier-toggle:hover:enabled { background: #dce5d8; }
+.layer-badge {
+  font-size: .72rem;
+  color: #495950;
+  background: #e6eadd;
+  border: 1px solid #c8cebd;
+  border-radius: 999px;
+  padding: .04rem .5rem;
+  white-space: nowrap;
+}
+.layer-badge.is-collapsed { background: transparent; border-style: dashed; }
+.frontier-deepen { font-size: .75rem; padding: .1rem .45rem; }
+.frontier-layers { list-style: none; margin: .25rem 0 .2rem 1.35rem; padding: 0; }
+.frontier-layer-row { display: flex; align-items: center; gap: .4rem; }
+.frontier-layer-row .route-link { font-size: .88rem; padding: .1rem .3rem; }
+.layer-tag { font-size: .7rem; color: #6a7865; }
+.frontier-controls { gap: .45rem; }
+.frontier-controls button { font-size: .85rem; }
+.frontier-panel table { font-size: .8rem; }
+.frontier-panel th, .frontier-panel td { padding: .35rem .4rem; }
+.corridor-box { margin: .8rem 0; padding: .7rem .8rem; border: 1px solid #c8cebd; background: #f1efe4; }
+.corridor-box.is-restricted { border-color: #b95e22; background: #f7e9dc; }
+.corridor-box.is-open { border-color: #8f9e82; background: #e9efe2; }
+.corridor-title { font-weight: 700; margin: 0 0 .3rem; color: #83401f; font-family: "STIX Two Text", Georgia, serif; }
+.corridor-box.is-open .corridor-title { color: #244d40; }
+.corridor-blocked { margin: .3rem 0; padding-left: 1.1rem; }
+.corridor-blocked li { margin: .25rem 0; font-size: .88rem; }

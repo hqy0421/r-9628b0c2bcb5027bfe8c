@@ -1,6 +1,7 @@
 import {
   element, heading, note, button, routeButton, field, table, metrics, form, panel,
 } from './elements.mjs';
+import { frontierPanel } from './frontier-view.mjs';
 
 export function readingTable(cursor, refresh, run) {
   const view = cursor.window();
@@ -52,10 +53,11 @@ export function readerView(desk, run) {
   const directions = element('div', { className: 'controls' });
   for (const [key, title] of [['previous', 'Previous sheet'], ['up', 'Parent'], ['next', 'Next sheet']]) {
     const route = page.neighbors[key];
-    directions.append(button(title, () => run(async () => {
-      await desk.reader.adjacent(key);
-      await desk.capture();
-    }), { disabled: !route, title: route?.path ?? '' }));
+    directions.append(button(title, () => open(route.path), {
+      disabled: !route,
+      title: route?.path ?? '',
+      'data-direction': key,
+    }));
   }
   const children = page.children.map(route => element('li', {},
     routeButton(route, open),
@@ -101,5 +103,6 @@ export function catalogueNav(desk, run) {
   }
   return element('aside', {}, heading('Catalogue'), search, list,
     routes.length ? null : note('No matching sheets.'),
+    frontierPanel(desk, run),
   );
 }

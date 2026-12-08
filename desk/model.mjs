@@ -6,7 +6,7 @@ import { RouteNavigator } from '../navigation/lifecycle.mjs';
 import { materializePage } from '../navigation/reader.mjs';
 import { VisitJournal } from '../evidence/journal.mjs';
 import { TimingCollector, describeWaterfall } from '../evidence/timings.mjs';
-import { PreloadDesk } from '../scheduling/batches.mjs';
+import { FrontierDesk } from '../scheduling/batches.mjs';
 import { ReleaseSelection, releaseLimits } from '../release/selection.mjs';
 import { EditionReadingRoom } from '../release/reading-room.mjs';
 import { DeskConnection } from './transport.mjs';
@@ -29,6 +29,8 @@ export class ReadingDesk {
     this.receipts = [];
     this.busy = false;
     this.frame = null;
+    this.frontierGuard = null;
+    this.lastFrontierId = null;
   }
 
   refresh() {
@@ -66,13 +68,14 @@ export class ReadingDesk {
       journal: this.journal,
       changed: () => this.refresh(),
     });
-    this.preload = new PreloadDesk(this.manifest, this.loader, () => this.refresh());
+    this.preload = new FrontierDesk(this.manifest, this.loader, () => this.refresh());
     this.selection = new ReleaseSelection(this.manifest.tree);
     await this.reader.start();
     await this.capture();
   }
 
   async open(path, mode = 'push') {
+    if (this.frontierGuard) this.frontierGuard.assertOpen(path);
     this.tab = 'reader';
     this.problem = '';
     const page = await this.reader.open(path, mode);
@@ -97,6 +100,54 @@ export class ReadingDesk {
     if (!current) throw new Error('Choose a branch before staging children');
     await this.preload.submit(current.path, this.planOptions);
     await this.capture();
+  }
+
+  // ---- Catalogue frontier preload -------------------------------------
+
+  frontierPlan() {
+    return this.preload.frontierPlan(this.planOptions);
+  }
+
+  toggleFrontierGroup(path) {
+    this.preload.toggleGroup(path);
+    this.refresh();
+  }
+
+  deepenFrontierGroup(path) {
+    this.preload.deepenGroup(path);
+    this.refresh();
+  }
+
+  expandAllFrontierGroups() {
+    this.preload.expandAllGroups(1);
+    this.refresh();
+  }
+
+  collapseFrontierGroups() {
+    this.preload.collapseGroups();
+    this.refresh();
+  }
+
+  async submitFrontier() {
+    const result = await this.preload.submitCurrentFrontier(this.planOptions);
+    this.lastFrontierId = result.id;
+    // A restricted corridor (an over-budget leaf or a failed read in an
+    // expanded group) guards continuation until the operator releases it.
+    this.frontierGuard = result.corridor?.restricted ? result.corridor : null;
+    await this.capture();
+    return result;
+  }
+
+  releaseFrontierGuard() {
+    this.frontierGuard?.release();
+    this.frontierGuard = null;
+    this.refresh();
+  }
+
+  /** The latest settled frontier batch raw record (for evidence views). */
+  lastFrontierBatch() {
+    return [...this.preload.history].reverse()
+      .find(batch => batch.kind === 'frontier' && batch.finish !== null) ?? null;
   }
 
   setTab(tab) {
